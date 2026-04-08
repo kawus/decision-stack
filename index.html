@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Micro SaaS Decision Stack</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    background: #ffffff;
+    color: #1a1a1a;
+    line-height: 1.7;
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 64px 24px 80px;
+  }
+
+  /* Header */
+  h1 {
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+    line-height: 1.2;
+    color: #0A2933;
+    margin-bottom: 16px;
+  }
+
+  .subtitle {
+    font-size: 18px;
+    color: #555;
+    margin-bottom: 48px;
+    line-height: 1.6;
+  }
+
+  /* Section dividers */
+  hr {
+    border: none;
+    text-align: center;
+    margin: 48px 0;
+    color: #ccc;
+    font-size: 14px;
+    letter-spacing: 8px;
+  }
+
+  hr::before {
+    content: '***';
+  }
+
+  /* Headings */
+  h2 {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    color: #0A2933;
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+
+  .layer-question {
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #0A2933;
+    opacity: 0.5;
+    margin-bottom: 4px;
+  }
+
+  h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin-top: 32px;
+    margin-bottom: 8px;
+  }
+
+  p {
+    margin-bottom: 16px;
+    color: #333;
+  }
+
+  .lead {
+    font-size: 17px;
+    color: #444;
+    margin-bottom: 32px;
+  }
+
+  /* Stack diagram */
+  .stack-diagram {
+    margin: 48px 0;
+    border: 1px solid #e5e5e5;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fafafa;
+  }
+
+  .stack-layer {
+    display: flex;
+    align-items: stretch;
+    border-bottom: 1px solid #e5e5e5;
+  }
+
+  .stack-layer:last-child {
+    border-bottom: none;
+  }
+
+  .stack-num {
+    width: 56px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    background: #0A2933;
+  }
+
+  .stack-body {
+    flex: 1;
+    padding: 16px 20px;
+    background: #fff;
+  }
+
+  .stack-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #0A2933;
+    margin-bottom: 2px;
+  }
+
+  .stack-desc {
+    font-size: 13.5px;
+    color: #666;
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  .stack-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 0;
+    background: #fafafa;
+    border-bottom: 1px solid #e5e5e5;
+  }
+
+  .stack-arrow span {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #999;
+  }
+
+  .stack-arrow .sep {
+    margin: 0 16px;
+    color: #ddd;
+  }
+
+  /* Content cards */
+  .card-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 24px 0 32px;
+  }
+
+  .card-grid.three-col {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+
+  .card {
+    background: #fafafa;
+    border: 1px solid #e5e5e5;
+    border-radius: 8px;
+    padding: 20px;
+  }
+
+  .card-label {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #0A2933;
+    margin-bottom: 8px;
+  }
+
+  .card p {
+    font-size: 14px;
+    color: #555;
+    line-height: 1.6;
+    margin-bottom: 0;
+  }
+
+  .card ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .card ul li {
+    font-size: 14px;
+    color: #555;
+    line-height: 1.6;
+    padding: 3px 0;
+    padding-left: 16px;
+    position: relative;
+  }
+
+  .card ul li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    color: #ccc;
+  }
+
+  /* Not-play tags */
+  .not-play {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+  }
+
+  .not-play span {
+    font-size: 12px;
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 4px;
+    padding: 3px 10px;
+    color: #999;
+    text-decoration: line-through;
+  }
+
+  /* OKR blocks */
+  .okr-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 24px 0 32px;
+  }
+
+  .okr {
+    background: #fafafa;
+    border: 1px solid #e5e5e5;
+    border-radius: 8px;
+    padding: 20px;
+  }
+
+  .okr-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin-bottom: 8px;
+  }
+
+  .okr-kr {
+    font-size: 13px;
+    color: #666;
+    line-height: 1.7;
+    padding-left: 14px;
+    position: relative;
+  }
+
+  .okr-kr::before {
+    content: '>';
+    position: absolute;
+    left: 0;
+    color: #ccc;
+    font-weight: 600;
+  }
+
+  /* Principles */
+  .principles-list {
+    margin: 24px 0 32px;
+  }
+
+  .principle {
+    display: flex;
+    align-items: baseline;
+    padding: 12px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .principle:last-child {
+    border-bottom: none;
+  }
+
+  .principle-num {
+    font-size: 13px;
+    font-weight: 700;
+    color: #0A2933;
+    width: 32px;
+    flex-shrink: 0;
+    opacity: 0.4;
+  }
+
+  .principle-text {
+    font-size: 15px;
+    color: #333;
+  }
+
+  .principle-text strong {
+    color: #0A2933;
+    font-weight: 700;
+  }
+
+  .principle-text .even-over {
+    color: #999;
+    font-style: italic;
+  }
+
+  /* Callout box */
+  .callout {
+    background: #f7f9fa;
+    border: 1px solid #e0e5e8;
+    border-left: 3px solid #0A2933;
+    border-radius: 0 8px 8px 0;
+    padding: 24px 28px;
+    margin: 32px 0;
+  }
+
+  .callout p {
+    font-size: 14px;
+    color: #555;
+    margin-bottom: 8px;
+    line-height: 1.7;
+  }
+
+  .callout p:last-child {
+    margin-bottom: 0;
+  }
+
+  .callout strong {
+    color: #0A2933;
+  }
+
+  /* Examples */
+  .examples {
+    margin: 24px 0;
+  }
+
+  .example {
+    font-size: 14px;
+    color: #555;
+    padding: 8px 0;
+    line-height: 1.6;
+  }
+
+  .example em {
+    color: #999;
+  }
+
+  .example strong {
+    color: #333;
+  }
+
+  /* How/Why label */
+  .how-why-label {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #bbb;
+    margin: 8px 0;
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .card-grid, .card-grid.three-col, .okr-grid {
+      grid-template-columns: 1fr;
+    }
+    h1 { font-size: 28px; }
+    h2 { font-size: 24px; }
+    .container { padding: 40px 20px 60px; }
+    .stack-num { width: 44px; font-size: 13px; }
+  }
+
+  @media print {
+    .container { padding: 24px; max-width: 100%; }
+    .stack-diagram, .card, .okr, .callout { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <h1>Micro SaaS Decision Stack</h1>
+  <p class="subtitle">A mental model for connecting vision to action. Read down for "How?" — read up for "Why?" When a decision feels hard, find the layer where the tension lives.</p>
+
+  <!-- Full stack diagram -->
+  <div class="stack-diagram">
+    <div class="stack-layer">
+      <div class="stack-num">1</div>
+      <div class="stack-body">
+        <div class="stack-title">Vision & Mission</div>
+        <p class="stack-desc">Creative freedom through compounding software</p>
+      </div>
+    </div>
+    <div class="stack-arrow"><span>How? ↓</span><span class="sep">|</span><span>↑ Why?</span></div>
+    <div class="stack-layer">
+      <div class="stack-num">2</div>
+      <div class="stack-body">
+        <div class="stack-title">Strategy</div>
+        <p class="stack-desc">Simplicity niches, virality-first, stay small by choice</p>
+      </div>
+    </div>
+    <div class="stack-arrow"><span>How? ↓</span><span class="sep">|</span><span>↑ Why?</span></div>
+    <div class="stack-layer">
+      <div class="stack-num">3</div>
+      <div class="stack-body">
+        <div class="stack-title">Objectives & Key Results</div>
+        <p class="stack-desc">Rolling 6-month targets — outcomes, not outputs</p>
+      </div>
+    </div>
+    <div class="stack-arrow"><span>How? ↓</span><span class="sep">|</span><span>↑ Why?</span></div>
+    <div class="stack-layer">
+      <div class="stack-num">4</div>
+      <div class="stack-body">
+        <div class="stack-title">Opportunities & Solutions</div>
+        <p class="stack-desc">Explore the opportunity space before jumping to solutions</p>
+      </div>
+    </div>
+    <div class="stack-arrow"><span>How? ↓</span><span class="sep">|</span><span>↑ Why?</span></div>
+    <div class="stack-layer">
+      <div class="stack-num">5</div>
+      <div class="stack-body">
+        <div class="stack-title">Principles</div>
+        <p class="stack-desc">10 "even over" trade-offs for edge decisions</p>
+      </div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- Layer 1 -->
+  <div class="layer-question">Layer 1 — Where are we going?</div>
+  <h2>Vision & Mission</h2>
+  <p class="lead">A life where building software is a creative act — not a job. Small tools, made with care, that people genuinely love using.</p>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-label">Vision</div>
+      <p>Financial independence through compounding value, not hustle culture. Freedom to build what matters, change your mind, and never answer to investors.</p>
+    </div>
+    <div class="card">
+      <div class="card-label">Mission</div>
+      <p>Build micro SaaS products that solve real problems simply, grow through generosity, and generate sustainable revenue — all within 10 hours a week, on my own terms.</p>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- Layer 2 -->
+  <div class="layer-question">Layer 2 — How will we get there?</div>
+  <h2>Strategy</h2>
+  <p class="lead">Compete on the feeling of using the product, not on the feature list. Distribute through generosity. Refuse to scale beyond what one person can sustain.</p>
+
+  <div class="card-grid three-col">
+    <div class="card">
+      <div class="card-label">Where to play</div>
+      <ul>
+        <li>Crowded categories, underserved niches</li>
+        <li>Creators & indie hackers who value craft</li>
+        <li>Freemium with virality built in</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-label">How to win</div>
+      <ul>
+        <li>Outcare, don't outspend</li>
+        <li>Compound authentically over years</li>
+        <li>Stay small — default to not adding</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-label">Where NOT to play</div>
+      <div class="not-play">
+        <span>Enterprise</span>
+        <span>VC funding</span>
+        <span>Paid ads</span>
+        <span>Feature wars</span>
+        <span>Hiring</span>
+        <span>Sales calls</span>
+      </div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- Layer 3 -->
+  <div class="layer-question">Layer 3 — What's important right now?</div>
+  <h2>Objectives & Key Results</h2>
+  <p class="lead">Rolling 6-month targets. Track outcomes — user love, organic pull, authentic presence — not vanity metrics.</p>
+
+  <div class="okr-grid">
+    <div class="okr">
+      <div class="okr-title">Build the experimentation muscle</div>
+      <div class="okr-kr">Test 4-6 ideas (full cycle)</div>
+      <div class="okr-kr">Ship each MVP in under 2 weeks</div>
+      <div class="okr-kr">Kill fast if no 5 interested people</div>
+    </div>
+    <div class="okr">
+      <div class="okr-title">Find organic pull</div>
+      <div class="okr-kr">Users returning unprompted</div>
+      <div class="okr-kr">Users sharing without being asked</div>
+      <div class="okr-kr">Qualitative feedback trending positive</div>
+    </div>
+    <div class="okr">
+      <div class="okr-title">Prove the revenue model</div>
+      <div class="okr-kr">$100 MRR from any single product</div>
+      <div class="okr-kr">Free-to-paid conversion organically</div>
+      <div class="okr-kr">Zero discounts — full price or free</div>
+    </div>
+    <div class="okr">
+      <div class="okr-title">Build authentic presence</div>
+      <div class="okr-kr">2-3 hrs/week community contributions</div>
+      <div class="okr-kr">Public changelog at every milestone</div>
+      <div class="okr-kr">Genuine conversations, not promotion</div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- Layer 4 -->
+  <div class="layer-question">Layer 4 — What actions are we taking?</div>
+  <h2>Opportunities & Solutions</h2>
+  <p class="lead">Explore the opportunity space first. Understand the problem before jumping to a solution.</p>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-label">Over-tooled users</div>
+      <p>Creators drowning in complex SaaS. They want less, not more. Single-purpose tools that feel like a breath of fresh air.</p>
+    </div>
+    <div class="card">
+      <div class="card-label">Self-marketing outputs</div>
+      <p>Products with public-facing outputs — pages, embeds, badges — that expose the brand to new users with zero marketing spend.</p>
+    </div>
+    <div class="card">
+      <div class="card-label">AI discovery gaps</div>
+      <p>What are people asking AI tools that no small tool answers well? Authentic community presence gets amplified by LLM recommendations.</p>
+    </div>
+    <div class="card">
+      <div class="card-label">Personal frustrations</div>
+      <p>Vinyl, running, intentional living — full of underserved niches. Build from genuine frustration, not market analysis.</p>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- Layer 5 -->
+  <div class="layer-question">Layer 5 — How do we make the right choices?</div>
+  <h2>Principles</h2>
+  <p class="lead">Trade-off statements for making decisions at the edges. When the answer isn't obvious, these break the tie.</p>
+
+  <div class="principles-list">
+    <div class="principle">
+      <div class="principle-num">01</div>
+      <div class="principle-text"><strong>User happiness</strong> <span class="even-over">even over revenue growth</span></div>
+    </div>
+    <div class="principle">
+      <div class="principle-num">02</div>
+      <div class="principle-text"><strong>Shipping something real</strong> <span class="even-over">even over planning something perfect</span></div>
+    </div>
+    <div class="principle">
+      <div class="principle-num">03</div>
+      <div class="principle-text"><strong>Killing fast</strong> <span class="even-over">even over sunk cost loyalty</span></div>
+    </div>
+    <div class="principle">
+      <div class="principle-num">04</div>
+      <div class="principle-text"><strong>Generous free tiers</strong> <span class="even-over">even over short-term conversion</span></div>
+    </div>
+    <div class="principle">
+      <div class="principle-num">05</div>
+      <div class="principle-text"><strong>Staying small</strong> <span class="even-over">even over growing fast</span></div>
+    </div>
+    <div class="principle">
+      <div class="principle-num">06</div>
+      <div class="principle-text"><strong>Authentic presence</strong> <span class="even-over">even over growth hacking</span></div>
+    </div>
+    <div class="principle">
+      <div class="principle-num">07</div>
+      <div class="principle-text"><strong>One feature done well</strong> <span class="even-over">even over many features done okay</span></div>
+    </div>
+    <div class="principle">
+      <div class="principle-num">08</div>
+      <div class="principle-text"><strong>Patience (compounding)</strong> <span class="even-over">even over quick wins</span></div>
+    </div>
+    <div class="principle">
+      <div class="principle-num">09</div>
+      <div class="principle-text"><strong>Personal freedom</strong> <span class="even-over">even over business opportunity</span></div>
+    </div>
+    <div class="principle">
+      <div class="principle-num">10</div>
+      <div class="principle-text"><strong>Full price or free</strong> <span class="even-over">even over discounts that fill the funnel</span></div>
+    </div>
+  </div>
+
+  <h3>Applying the principles</h3>
+
+  <div class="examples">
+    <div class="example"><strong>"Should I add this feature users are requesting?"</strong> — Principle 7. Does it make the one thing better, or add a second thing?</div>
+    <div class="example"><strong>"Should I spend time on a marketing site?"</strong> — Principle 2. Ship the product. The product IS the marketing.</div>
+    <div class="example"><strong>"This idea has been going 3 weeks with no traction."</strong> — Principle 3. Kill it. The next idea is waiting.</div>
+    <div class="example"><strong>"A company wants a custom plan."</strong> — Principles 5 + 9. Say no. It changes what you build and who you build for.</div>
+  </div>
+
+  <hr>
+
+  <!-- When things break -->
+  <h2>When Things Break</h2>
+  <p class="lead">If a decision feels wrong or a layer isn't working, ladder up and find the disconnect.</p>
+
+  <div class="callout">
+    <p><strong>Principles feel arbitrary?</strong> Check if they still reflect the strategy's trade-offs.</p>
+    <p><strong>Opportunities not converting?</strong> Are they aligned with the objectives, or are you chasing shiny things?</p>
+    <p><strong>Objectives feel like busywork?</strong> Do they actually advance the strategy, or are they activity for activity's sake?</p>
+    <p><strong>Strategy feels stale?</strong> Has the vision shifted? Has the landscape changed?</p>
+    <p>The break point is where the work needs to happen.</p>
+  </div>
+
+</div>
+
+</body>
+</html>
